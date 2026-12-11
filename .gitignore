@@ -1,0 +1,15 @@
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Editor directories
+.vscode/
+.idea/
+
+# Dependencies (template ships without a build, kept for future-proofing)
+node_modules/
+
+# Local artifacts
+*.tmp

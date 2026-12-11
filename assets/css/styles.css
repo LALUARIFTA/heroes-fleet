@@ -1,0 +1,151 @@
+/* Heroes Fleet — Enterprise Fleet Analytics & Management Template */
+/* Global stylesheet: theme tokens, components, animations, scrollbars */
+
+    :root {
+      --primary: #4F46E5;
+      --primary-dark: #3730A3;
+      --accent: #F59E0B;
+      --bg-canvas: #F4F6FB;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      color: #0F172A;
+      overflow: hidden;
+    }
+
+    /* Custom Sleek Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+      transition: background 0.2s ease;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #818CF8;
+    }
+
+    /* Crisp Corporate SaaS Animations */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.96) translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    @keyframes slideInRight {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+
+    .animate-stagger {
+      animation: fadeSlideUp 0.36s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .animate-fade {
+      animation: fadeIn 0.2s ease-out both;
+    }
+    .animate-modal {
+      animation: scaleIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .animate-drawer {
+      animation: slideInRight 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .saas-card {
+      background: #FFFFFF;
+      border: 1px solid #EAEEF5;
+      border-radius: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+                  box-shadow 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+                  transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .saas-card-interactive:hover {
+      border-color: #C7D2FE;
+      box-shadow: 0 10px 24px -6px rgba(79, 70, 229, 0.09);
+      transform: translateY(-2px);
+    }
+
+    /* Sidebar Accordion Transition */
+    .accordion-content {
+      transition: max-height 0.25s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s ease;
+      overflow: hidden;
+    }
+
+    /* Collapsed Sidebar Desktop State */
+    .sidebar-collapsed {
+      width: 72px !important;
+    }
+    .sidebar-collapsed .nav-label,
+    .sidebar-collapsed .nav-chevron,
+    .sidebar-collapsed .submenu-wrapper,
+    .sidebar-collapsed .upgrade-widget {
+      display: none !important;
+    }
+    .sidebar-collapsed .nav-item-btn {
+      justify-content: center;
+      padding-left: 0;
+      padding-right: 0;
+    }
+
+    /* Tooltip Styling for Icon-Only Buttons */
+    [data-tooltip] {
+      position: relative;
+    }
+    [data-tooltip]:hover::after {
+      content: attr(data-tooltip);
+      position: absolute;
+      bottom: -32px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0F172A;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 6px;
+      white-space: nowrap;
+      z-index: 60;
+      pointer-events: none;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+    }
+
+    /* Custom Checkbox */
+    .custom-checkbox {
+      accent-color: #4F46E5;
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      border-radius: 4px;
+    }

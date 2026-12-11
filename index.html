@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heroes Fleet — Enterprise Fleet Analytics & Management</title>
+  <meta name="description" content="Heroes Fleet is an open-source fleet-management analytics dashboard template: finance, vehicles, trips, maintenance and CO2 emissions — built with Tailwind CSS, Chart.js and vanilla JavaScript." />
+  <meta name="theme-color" content="#4F46E5" />
+  <meta name="author" content="LALUARIFTA" />
+
+  <!-- Open Graph / social preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Heroes Fleet" />
+  <meta property="og:title" content="Heroes Fleet — Enterprise Fleet Analytics & Management" />
+  <meta property="og:description" content="Open-source fleet-management analytics dashboard template: finance, vehicles, trips, maintenance and CO2 emissions." />
+  <meta property="og:url" content="https://laluarifta.github.io/heroes-fleet/" />
+  <meta property="og:image" content="https://laluarifta.github.io/heroes-fleet/docs/preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg" />
+
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+<script src="assets/js/tailwind.config.js"></script>
+
+  <!-- Chart.js v4 CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+<link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body class="h-screen w-screen flex flex-col bg-canvas antialiased selection:bg-brand-100 selection:text-brand-800">
+
+  <!-- ==================== TOP HEADER BAR (FULL WIDTH, STICKY) ==================== -->
+  <header class="h-14 shrink-0 bg-gradient-to-r from-brand-800 via-brand-700 to-brand-600 text-white flex items-center justify-between px-4 lg:px-5 z-40 shadow-sm relative">
+    <!-- Left: Brand Identity + Sidebar Toggle -->
+    <div class="flex items-center gap-3">
+      <!-- Brand Area aligned to Sidebar width on desktop -->
+      <div class="flex items-center gap-2.5 lg:w-[208px] shrink-0 cursor-pointer" onclick="navigateTo('analytics-finance')">
+        <!-- Custom Sharp SVG Logo for Heroes Fleet -->
+        <div class="w-8 h-8 rounded-full bg-white/15 border border-white/25 flex items-center justify-center shadow-inner shrink-0">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="#FFFFFF" stroke-width="2.2" />
+            <circle cx="12" cy="12" r="4" fill="#F59E0B" />
+            <path d="M12 3V7M12 17V21M3 12H7M17 12H21" stroke="#E0E7FF" stroke-width="1.8" stroke-linecap="round" />
+          </svg>
+        </div>
+        <span class="font-display font-bold text-[15px] tracking-tight text-white truncate">Heroes Fleet</span>
+      </div>
+
+      <!-- Hamburger / Sidebar Collapse Toggle -->
+      <button id="sidebarToggleBtn" type="button" onclick="toggleSidebar()" data-tooltip="Toggle Sidebar"
+        class="w-8 h-8 rounded-lg flex items-center justify-center text-white/90 hover:bg-white/15 active:scale-95 transition">
+        <i data-lucide="menu" class="w-4 h-4"></i>
+      </button>
+
+      <!-- Global Quick Search (Sleek Topbar Pill) -->
+      <div class="relative hidden md:block ml-2 w-64 lg:w-80">
+        <i data-lucide="search" class="w-3.5 h-3.5 text-indigo-200 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+        <input id="globalSearchInput" type="text" autocomplete="off"
+          placeholder="Cari armada (#WO), kendaraan, trip..."
+          oninput="handleGlobalSearch(this.value)"
+          onfocus="handleGlobalSearch(this.value)"
+          class="w-full h-8 pl-8 pr-8 rounded-lg bg-white/12 border border-white/15 text-xs text-white placeholder-indigo-200/80 focus:bg-white/20 focus:border-white/35 focus:outline-none transition" />
+        <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] text-indigo-200/70 font-mono hidden lg:inline">⌘K</span>
+
+        <!-- Global Search Results Dropdown -->
+        <div id="globalSearchDropdown" class="hidden absolute left-0 top-10 w-full bg-white text-slate-800 rounded-xl shadow-dropdown border border-slate-200 overflow-hidden z-50 animate-fade">
+          <div id="globalSearchResults" class="max-h-72 overflow-y-auto divide-y divide-slate-100"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Schedule Quick Icon, Notification Bell, User Profile -->
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Schedule / Calendar Popover Button -->
+      <div class="relative">
+        <button id="scheduleBtn" type="button" onclick="toggleDropdown('scheduleDropdown')" data-tooltip="Jadwal Armada"
+          class="w-8 h-8 rounded-lg bg-white/12 hover:bg-white/22 flex items-center justify-center text-white transition active:scale-95">
+          <i data-lucide="calendar-days" class="w-4 h-4"></i>
+        </button>
+        <div id="scheduleDropdown" class="dropdown-panel hidden absolute right-0 top-10 w-72 bg-white text-slate-800 rounded-xl shadow-dropdown border border-slate-200 z-50 overflow-hidden animate-fade">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+            <span class="text-xs font-semibold text-slate-800">Jadwal Operasional Terdekat</span>
+            <span class="text-[11px] font-medium text-brand-600 bg-brand-50 px-2 py-0.5 rounded-full">Hari Ini</span>
+          </div>
+          <div id="scheduleDropdownList" class="divide-y divide-slate-100 max-h-64 overflow-y-auto"></div>
+          <div class="p-2.5 bg-slate-50 border-t border-slate-100 text-center">
+            <button type="button" onclick="closeAllDropdowns(); navigateTo('maintenance');" class="text-xs font-semibold text-brand-600 hover:text-brand-700">Lihat Semua Jadwal →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Notification Bell with Active Badge -->
+      <div class="relative">
+        <button id="notifBtn" type="button" onclick="toggleDropdown('notifDropdown')" data-tooltip="Notifikasi"
+          class="relative w-8 h-8 rounded-lg bg-white/12 hover:bg-white/22 flex items-center justify-center text-white transition active:scale-95">
+          <i data-lucide="bell" class="w-4 h-4"></i>
+          <span id="notifBadgeDot" class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-[10px] font-bold text-white flex items-center justify-center ring-2 ring-brand-700">3</span>
+        </button>
+
+        <div id="notifDropdown" class="dropdown-panel hidden absolute right-0 top-10 w-80 sm:w-96 bg-white text-slate-800 rounded-xl shadow-dropdown border border-slate-200 z-50 overflow-hidden animate-fade">
+          <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-900">Notifikasi Sistem</span>
+              <span id="notifUnreadPill" class="text-[10px] font-semibold bg-brand-100 text-brand-700 px-1.5 py-0.5 rounded-full">3 Baru</span>
+            </div>
+            <button type="button" onclick="markAllNotificationsRead()" class="text-[11px] font-semibold text-brand-600 hover:text-brand-800 transition">Tandai semua dibaca</button>
+          </div>
+          <div id="notifDropdownList" class="divide-y divide-slate-100 max-h-72 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <!-- User Profile Dropdown Trigger -->
+      <div class="relative pl-1 border-l border-white/15">
+        <button id="profileBtn" type="button" onclick="toggleDropdown('profileDropdown')"
+          class="flex items-center gap-2.5 py-1 px-1.5 rounded-lg hover:bg-white/12 transition">
+          <div class="relative shrink-0">
+            <img id="topbarAvatar" src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&w=160&q=80"
+              alt="User Avatar"
+              onerror="this.onerror=null;this.src=AVATAR_FALLBACK;"
+              class="w-8 h-8 rounded-full object-cover ring-2 ring-white/40" />
+            <span class="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-brand-700"></span>
+          </div>
+          <div class="hidden sm:flex flex-col items-start text-left leading-tight">
+            <span id="topbarUserName" class="text-[11px] text-indigo-100/90 font-medium">Raka Pratama</span>
+            <span id="topbarUserEmail" class="text-xs font-semibold text-white">raka.pratama@heroesfleet.io</span>
+          </div>
+          <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-indigo-100 hidden sm:block"></i>
+        </button>
+
+        <!-- Profile Dropdown Menu -->
+        <div id="profileDropdown" class="dropdown-panel hidden absolute right-0 top-11 w-60 bg-white text-slate-800 rounded-xl shadow-dropdown border border-slate-200 z-50 overflow-hidden animate-fade">
+          <div class="px-4 py-3 bg-slate-50 border-b border-slate-100">
+            <p id="dropdownUserName" class="text-xs font-bold text-slate-900">Raka Pratama</p>
+            <p id="dropdownUserRole" class="text-[11px] text-slate-500">VP of Fleet Operations</p>
+          </div>
+          <div class="p-1.5 space-y-0.5 text-xs">
+            <button type="button" onclick="closeAllDropdowns(); navigateTo('settings');" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-brand-50 hover:text-brand-700 transition font-medium">
+              <i data-lucide="user-cog" class="w-3.5 h-3.5"></i> Pengaturan Profil & Tim
+            </button>
+            <button type="button" onclick="closeAllDropdowns(); openUpgradeModal();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition font-medium">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5 text-accent-500"></i> Upgrade Paket Enterprise
+            </button>
+            <button type="button" onclick="closeAllDropdowns(); confirmResetDefaultData();" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-slate-700 hover:bg-slate-100 transition font-medium">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset Data Default
+            </button>
+            <div class="my-1 border-t border-slate-100"></div>
+            <button type="button" onclick="closeAllDropdowns(); showToast('Sesi kerja Anda telah diamankan.', 'info');" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-rose-600 hover:bg-rose-50 transition font-medium">
+              <i data-lucide="log-out" class="w-3.5 h-3.5"></i> Keluar Sesi
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== BODY SHELL: SIDEBAR + MAIN WORKSPACE ==================== -->
+  <div class="flex-1 flex overflow-hidden relative">
+
+    <!-- Mobile Backdrop for Sidebar -->
+    <div id="mobileSidebarBackdrop" onclick="closeMobileSidebar()" class="fixed inset-0 bg-slate-900/40 backdrop-blur-[1px] z-30 hidden lg:hidden animate-fade"></div>
+
+    <!-- ==================== LEFT SIDEBAR (INDEPENDENT SCROLL) ==================== -->
+    <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 top-14 lg:top-0 w-[232px] shrink-0 bg-white border-r border-slate-200/80 flex flex-col justify-between overflow-y-auto z-30 transform -translate-x-full lg:translate-x-0 transition-all duration-200 ease-out">
+      <!-- Navigation Menu -->
+      <nav class="py-4 px-2.5 space-y-1 text-[13px]" aria-label="Navigasi Utama">
+        <!-- Dashboard -->
+        <button type="button" data-route="dashboard" onclick="navigateTo('dashboard')"
+          class="nav-item-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium transition">
+          <span class="flex items-center gap-3">
+            <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+            <span class="nav-label">Dashboard</span>
+          </span>
+          <i data-lucide="chevron-right" class="nav-chevron w-3.5 h-3.5 text-slate-400"></i>
+        </button>
+
+        <!-- Analytics (Accordion Group) -->
+        <div>
+          <button type="button" id="analyticsAccordionBtn" onclick="toggleAnalyticsAccordion()"
+            class="nav-item-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-brand-600 font-semibold hover:bg-brand-50/50 transition">
+            <span class="flex items-center gap-3">
+              <i data-lucide="pie-chart" class="w-4 h-4 shrink-0"></i>
+              <span class="nav-label">Analytics</span>
+            </span>
+            <i id="analyticsChevron" data-lucide="chevron-down" class="nav-chevron w-3.5 h-3.5 text-brand-600 transition-transform duration-200"></i>
+          </button>
+
+          <!-- Sub-menu Analytics -->
+          <div id="analyticsSubmenu" class="submenu-wrapper accordion-content mt-1 space-y-0.5 pl-2" style="max-height: 220px;">
+            <button type="button" data-route="analytics-finance" onclick="navigateTo('analytics-finance')"
+              class="subnav-item-btn w-full flex items-center justify-between pl-8 pr-3 py-2 rounded-lg text-[13px] font-semibold bg-brand-50 text-brand-700 transition">
+              <span>Finance</span>
+            </button>
+            <button type="button" data-route="analytics-vehicles" onclick="navigateTo('analytics-vehicles')"
+              class="subnav-item-btn w-full flex items-center justify-between pl-8 pr-3 py-2 rounded-lg text-[13px] font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition">
+              <span>Vehicles</span>
+            </button>
+            <button type="button" data-route="analytics-trips" onclick="navigateTo('analytics-trips')"
+              class="subnav-item-btn w-full flex items-center justify-between pl-8 pr-3 py-2 rounded-lg text-[13px] font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition">
+              <span>Trips</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Vehicles -->
+        <button type="button" data-route="vehicles" onclick="navigateTo('vehicles')"
+          class="nav-item-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium transition">
+          <span class="flex items-center gap-3">
+            <i data-lucide="truck" class="w-4 h-4 shrink-0"></i>
+            <span class="nav-label">Vehicles</span>
+          </span>
+          <i data-lucide="chevron-right" class="nav-chevron w-3.5 h-3.5 text-slate-400"></i>
+        </button>
+
+        <!-- Trips -->
+        <button type="button" data-route="trips" onclick="navigateTo('trips')"
+          class="nav-item-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium transition">
+          <span class="flex items-center gap-3">
+            <i data-lucide="map-pin" class="w-4 h-4 shrink-0"></i>
+            <span class="nav-label">Trips</span>
+          </span>
+          <i data-lucide="chevron-right" class="nav-chevron w-3.5 h-3.5 text-slate-400"></i>
+        </button>
+
+        <!-- Maintenance -->
+        <button type="button" data-route="maintenance" onclick="navigateTo('maintenance')"
+          class="nav-item-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium transition">
+          <span class="flex items-center gap-3">
+            <i data-lucide="wrench" class="w-4 h-4 shrink-0"></i>
+            <span class="nav-label">Maintenance</span>
+          </span>
+          <i data-lucide="chevron-right" class="nav-chevron w-3.5 h-3.5 text-slate-400"></i>
+        </button>
+
+        <!-- Settings -->
+        <button type="button" data-route="settings" onclick="navigateTo('settings')"
+          class="nav-item-btn w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium transition">
+          <span class="flex items-center gap-3">
+            <i data-lucide="settings" class="w-4 h-4 shrink-0"></i>
+            <span class="nav-label">Settings</span>
+          </span>
+          <i data-lucide="chevron-right" class="nav-chevron w-3.5 h-3.5 text-slate-400"></i>
+        </button>
+      </nav>
+
+      <!-- Bottom Sidebar Upgrade Illustration & CTA (1:1 Visual Clone with Royal Indigo + Amber Gold Palette) -->
+      <div class="upgrade-widget p-4 mt-4">
+        <div class="rounded-xl bg-gradient-to-b from-brand-50/60 to-white border border-brand-100/80 p-3 flex flex-col items-center">
+          <!-- Custom Crisp Vector Illustration matching reference composition -->
+          <svg viewBox="0 0 180 126" class="w-36 h-24 mb-2.5" fill="none" aria-hidden="true">
+            <!-- Soft Botanical Leaves Right -->
+            <path d="M148 112C155 90 162 66 168 42" stroke="#C7D2FE" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="163" cy="52" rx="7" ry="3.5" transform="rotate(-30 163 52)" fill="#A5B4FC"/>
+            <ellipse cx="158" cy="68" rx="8" ry="3.8" transform="rotate(-25 158 68)" fill="#818CF8"/>
+            <ellipse cx="153" cy="85" rx="8" ry="4" transform="rotate(-20 153 85)" fill="#A5B4FC"/>
+            <ellipse cx="148" cy="100" rx="7" ry="3.5" transform="rotate(-15 148 100)" fill="#C7D2FE"/>
+            <!-- Soft Leaves Left -->
+            <path d="M36 112C29 96 24 80 20 66" stroke="#C7D2FE" stroke-width="2" stroke-linecap="round"/>
+            <ellipse cx="24" cy="76" rx="6.5" ry="3.2" transform="rotate(30 24 76)" fill="#A5B4FC"/>
+            <ellipse cx="29" cy="92" rx="7" ry="3.5" transform="rotate(24 29 92)" fill="#C7D2FE"/>
+            <!-- Background Gears -->
+            <g opacity="0.85">
+              <circle cx="52" cy="30" r="10" stroke="#F59E0B" stroke-width="3.5" stroke-dasharray="4 3"/>
+              <circle cx="52" cy="30" r="4" fill="#FEF3C7"/>
+            </g>
+            <g>
+              <circle cx="105" cy="48" r="14" stroke="#4F46E5" stroke-width="4.5" stroke-dasharray="5 3.5"/>
+              <circle cx="105" cy="48" r="5.5" fill="#EEF2FF"/>
+            </g>
+            <!-- Concentric Golden Target -->
+            <circle cx="110" cy="84" r="28" fill="#F59E0B"/>
+            <circle cx="110" cy="84" r="20" fill="#FFFFFF"/>
+            <circle cx="110" cy="84" r="12" fill="#FBBF24"/>
+            <circle cx="110" cy="84" r="5.5" fill="#FFFFFF"/>
+            <!-- Stylized Executive Person Figure -->
+            <circle cx="64" cy="48" r="7" fill="#312E81"/>
+            <path d="M55 60C55 56.5 58 55 64 55C70 55 74 57 76 62L81 74L74 76L71 67V88H57V69L52 77L46 73L55 60Z" fill="#4F46E5"/>
+            <path d="M58 88L55 112H62L64 96L67 112H74L70 88H58Z" fill="#1E1B4B"/>
+            <!-- Ground Line -->
+            <rect x="24" y="112" width="132" height="3" rx="1.5" fill="#E0E7FF"/>
+          </svg>
+
+          <button type="button" onclick="openUpgradeModal()"
+            class="w-full py-2 px-3 rounded-lg bg-brand-600 hover:bg-brand-700 active:scale-[0.98] text-white text-[11px] font-bold tracking-wider uppercase flex items-center justify-center gap-1.5 shadow-sm transition">
+            <span>UPGRADE</span>
+            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN CONTENT AREA (INDEPENDENT SCROLL) ==================== -->
+    <main id="mainScrollContainer" class="flex-1 flex flex-col overflow-y-auto overflow-x-hidden bg-canvas">
+
+      <!-- Sub-Header / Context Toolbar (Sticky White Bar matching screenshot 1:1) -->
+      <div class="sticky top-0 z-20 bg-white border-b border-slate-200/80 px-4 lg:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+        <!-- Left: Dynamic Page Title + Period Select + Date Range -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+          <div class="flex items-center gap-2">
+            <h1 id="pageTitle" class="font-display font-bold text-[17px] text-slate-900 tracking-tight">Finance</h1>
+            <span id="pageBreadcrumb" class="hidden sm:inline-flex items-center gap-1 text-[11px] font-medium text-slate-400">
+              <span>/</span>
+              <span>Analytics</span>
+            </span>
+          </div>
+
+          <div class="h-5 w-px bg-slate-200 hidden sm:block"></div>
+
+          <!-- Period Filter Dropdown -->
+          <div class="relative">
+            <select id="globalPeriodSelect" onchange="handleGlobalPeriodChange(this.value)"
+              class="appearance-none bg-slate-50/70 hover:bg-slate-100 border border-slate-200 rounded-md pl-3 pr-8 py-1.5 text-xs font-medium text-slate-700 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 cursor-pointer transition">
+              <option value="today">Today</option>
+              <option value="week">Last 7 Days</option>
+              <option value="month">Last 30 Days</option>
+              <option value="year" selected>This Year</option>
+            </select>
+            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          </div>
+
+          <!-- Date Range Display / Picker -->
+          <div class="hidden md:flex items-center gap-2 bg-slate-50/70 border border-slate-200 rounded-md px-2.5 py-1 text-xs text-slate-600">
+            <input id="dateRangeStart" type="date" value="2026-01-01" onchange="handleDateRangeChange()"
+              class="bg-transparent text-xs text-slate-600 focus:outline-none cursor-pointer w-[112px]" />
+            <span class="text-slate-400">-</span>
+            <input id="dateRangeEnd" type="date" value="2026-12-31" onchange="handleDateRangeChange()"
+              class="bg-transparent text-xs text-slate-600 focus:outline-none cursor-pointer w-[112px]" />
+            <i data-lucide="calendar" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+          </div>
+        </div>
+
+        <!-- Right: WIDGETS Toggle + Fullscreen Expand -->
+        <div class="flex items-center gap-2">
+          <!-- Active Cross-Filter Pill (shown when chart clicked) -->
+          <button id="clearCrossFilterBtn" type="button" onclick="clearCrossFilter()"
+            class="hidden items-center gap-1.5 px-2.5 py-1.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-semibold hover:bg-amber-100 transition">
+            <i data-lucide="filter-x" class="w-3.5 h-3.5"></i>
+            <span id="crossFilterLabel">Filter Aktif</span>
+          </button>
+
+          <!-- Widgets Customizer Button -->
+          <div class="relative">
+            <button id="widgetsBtn" type="button" onclick="toggleDropdown('widgetsDropdown')"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-700 text-[11px] font-bold tracking-wide uppercase transition">
+              <i data-lucide="layout-grid" class="w-3.5 h-3.5 text-slate-600"></i>
+              <span>WIDGETS</span>
+            </button>
+
+            <div id="widgetsDropdown" class="dropdown-panel hidden absolute right-0 top-10 w-60 bg-white rounded-xl shadow-dropdown border border-slate-200 p-3 z-50 animate-fade">
+              <p class="text-xs font-bold text-slate-800 mb-2">Tampilkan Widget</p>
+              <div class="space-y-2 text-xs text-slate-700">
+                <label class="flex items-center justify-between cursor-pointer py-1">
+                  <span>Kartu KPI Utama</span>
+                  <input type="checkbox" class="custom-checkbox" checked onchange="toggleWidgetVisibility('kpi', this.checked)" />
+                </label>
+                <label class="flex items-center justify-between cursor-pointer py-1">
+                  <span>Grafik Revenue & Expenses</span>
+                  <input type="checkbox" class="custom-checkbox" checked onchange="toggleWidgetVisibility('charts', this.checked)" />
+                </label>
+                <label class="flex items-center justify-between cursor-pointer py-1">
+                  <span>Tabel & Emisi CO2</span>
+                  <input type="checkbox" class="custom-checkbox" checked onchange="toggleWidgetVisibility('bottom', this.checked)" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fullscreen Toggle Button -->
+          <button type="button" onclick="toggleFullscreen()" data-tooltip="Layar Penuh"
+            class="w-8 h-8 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-600 flex items-center justify-center transition">
+            <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Dynamic Route Content Viewport -->
+      <div id="viewContainer" class="p-4 lg:p-5 space-y-4 flex-1">
+        <!-- Rendered dynamically by JS -->
+      </div>
+
+      <!-- Subtle Production Footer -->
+      <footer class="px-5 py-3 border-t border-slate-200/70 bg-white/60 text-[11px] text-slate-400 flex flex-wrap items-center justify-between gap-2">
+        <span>© 2026 <strong class="text-slate-600">Heroes Fleet</strong>. All rights reserved.</span>
+        <div class="flex items-center gap-3">
+          <span class="inline-flex items-center gap-1.5 text-emerald-600 font-medium">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> Sistem Sinkronisasi Real-Time Aktif
+          </span>
+          <button type="button" onclick="confirmResetDefaultData()" class="hover:text-brand-600 underline decoration-dotted">Reset Data Default</button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- ==================== GLOBAL CRUD MODAL ==================== -->
+  <div id="crudModalOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4" onclick="handleBackdropClick(event, 'crudModalOverlay', closeCrudModal)">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-modal">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div>
+          <h3 id="crudModalTitle" class="font-display font-bold text-base text-slate-900">Tambah Data</h3>
+          <p id="crudModalSubtitle" class="text-xs text-slate-500 mt-0.5">Lengkapi formulir di bawah ini dengan valid.</p>
+        </div>
+        <button type="button" onclick="closeCrudModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="crudForm" onsubmit="handleCrudSubmit(event)" class="p-5 overflow-y-auto space-y-4" novalidate>
+        <div id="crudFormFields" class="space-y-3.5"></div>
+        <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2.5">
+          <button type="button" onclick="closeCrudModal()" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">Batal</button>
+          <button type="submit" id="crudSubmitBtn" class="px-4 py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            <span>Simpan Perubahan</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== DETAIL SLIDE-OVER DRAWER ==================== -->
+  <div id="detailDrawerOverlay" class="fixed inset-0 bg-slate-900/45 backdrop-blur-[1px] z-50 hidden justify-end" onclick="handleBackdropClick(event, 'detailDrawerOverlay', closeDetailDrawer)">
+    <div class="bg-white w-full max-w-md h-full shadow-2xl border-l border-slate-200 flex flex-col animate-drawer">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/80">
+        <div>
+          <span id="drawerCategoryBadge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 mb-1">Detail</span>
+          <h3 id="drawerTitle" class="font-display font-bold text-base text-slate-900">Detail Item</h3>
+        </div>
+        <button type="button" onclick="closeDetailDrawer()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="drawerBody" class="p-5 overflow-y-auto flex-1 space-y-4"></div>
+      <div id="drawerFooter" class="px-5 py-3.5 border-t border-slate-100 bg-slate-50/70 flex items-center justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- ==================== CONFIRMATION DIALOG MODAL ==================== -->
+  <div id="confirmModalOverlay" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4" onclick="handleBackdropClick(event, 'confirmModalOverlay', closeConfirmModal)">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-sm p-5 animate-modal">
+      <div class="flex items-start gap-3.5">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirmModalTitle" class="font-display font-bold text-sm text-slate-900">Konfirmasi Hapus</h3>
+          <p id="confirmModalMessage" class="text-xs text-slate-500 mt-1 leading-relaxed">Apakah Anda yakin ingin menghapus data ini?</p>
+        </div>
+      </div>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-3.5 py-2 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50 transition">Batal</button>
+        <button type="button" id="confirmModalActionBtn" class="px-3.5 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== UPGRADE PLAN MODAL ==================== -->
+  <div id="upgradeModalOverlay" class="fixed inset-0 bg-slate-900/55 backdrop-blur-[2px] z-50 hidden items-center justify-center p-4" onclick="handleBackdropClick(event, 'upgradeModalOverlay', closeUpgradeModal)">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 w-full max-w-2xl overflow-hidden animate-modal">
+      <div class="bg-gradient-to-r from-brand-800 via-brand-700 to-brand-600 px-6 py-5 text-white flex items-center justify-between">
+        <div>
+          <span class="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-accent-500 text-slate-950 px-2 py-0.5 rounded-full mb-1.5">Heroes Enterprise</span>
+          <h3 class="font-display font-bold text-lg">Skalakan Armada Tanpa Batas</h3>
+          <p class="text-xs text-indigo-100 mt-0.5">Telemetri GPS real-time, prediksi pemeliharaan AI, & laporan ESG otomatis.</p>
+        </div>
+        <button type="button" onclick="closeUpgradeModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="rounded-xl border border-slate-200 p-4 flex flex-col justify-between">
+          <div>
+            <span class="text-xs font-bold text-slate-500 uppercase">Pro Fleet (Aktif)</span>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span class="font-display font-extrabold text-2xl text-slate-900">$149</span>
+              <span class="text-xs text-slate-500">/bulan</span>
+            </div>
+            <ul class="mt-4 space-y-2 text-xs text-slate-600">
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-brand-600"></i> Hingga 50 Unit Armada</li>
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-brand-600"></i> Analitik Keuangan & Emisi CO2</li>
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-brand-600"></i> Manajemen Pemeliharaan Dasar</li>
+            </ul>
+          </div>
+          <button type="button" disabled class="mt-5 w-full py-2 rounded-lg bg-slate-100 text-slate-400 text-xs font-semibold cursor-not-allowed">Paket Saat Ini</button>
+        </div>
+        <div class="rounded-xl border-2 border-brand-600 bg-brand-50/30 p-4 flex flex-col justify-between relative">
+          <span class="absolute -top-2.5 right-4 bg-accent-500 text-slate-950 text-[10px] font-bold px-2.5 py-0.5 rounded-full">REKOMENDASI</span>
+          <div>
+            <span class="text-xs font-bold text-brand-700 uppercase">Heroes Enterprise AI</span>
+            <div class="mt-2 flex items-baseline gap-1">
+              <span class="font-display font-extrabold text-2xl text-slate-900">$399</span>
+              <span class="text-xs text-slate-500">/bulan</span>
+            </div>
+            <ul class="mt-4 space-y-2 text-xs text-slate-700">
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-brand-600"></i> Unit Armada Tidak Terbatas</li>
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-brand-600"></i> Prediksi Kerusakan Mesin AI</li>
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-brand-600"></i> API Webhook & Integrasi ERP</li>
+              <li class="flex items-center gap-2"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-brand-600"></i> Dedicated Account Engineer 24/7</li>
+            </ul>
+          </div>
+          <button type="button" onclick="activateEnterprisePlan()" class="mt-5 w-full py-2 rounded-lg bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-sm transition">Aktifkan Uji Coba 14 Hari</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-[70] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION ARCHITECTURE & LOGIC ==================== -->
+<script src="assets/js/app.js"></script>
+</body>
+</html>
