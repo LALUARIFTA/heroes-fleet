@@ -1108,7 +1108,7 @@
           <div class="saas-card xl:col-span-4 p-5 flex flex-col justify-between">
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
               <h2 class="font-display font-bold text-[15px] text-slate-900">Expenses</h2>
-              <button type="button" onclick="exportExpensesCsv()" data-tooltip="Unduh CSV"
+              <button aria-label="Unduh laporan pengeluaran CSV" type="button" onclick="exportExpensesCsv()" data-tooltip="Unduh CSV"
                 class="w-7 h-7 rounded-md text-slate-400 hover:text-brand-600 hover:bg-brand-50 flex items-center justify-center transition">
                 <i data-lucide="download" class="w-4 h-4"></i>
               </button>
@@ -1171,7 +1171,7 @@
                   <option value="Kritis" ${tableState.fleets.filter === 'Kritis' ? 'selected' : ''}>Kritis (<45%)</option>
                 </select>
 
-                <button type="button" onclick="toggleTableSort('fleets', 'performance')" data-tooltip="Urutkan Performa"
+                <button aria-label="Urutkan armada berdasarkan performa" type="button" onclick="toggleTableSort('fleets', 'performance')" data-tooltip="Urutkan Performa"
                   class="w-8 h-8 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-600 flex items-center justify-center transition">
                   <i data-lucide="arrow-up-down" class="w-3.5 h-3.5"></i>
                 </button>

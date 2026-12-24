@@ -55,7 +55,7 @@
       </div>
 
       <!-- Hamburger / Sidebar Collapse Toggle -->
-      <button id="sidebarToggleBtn" type="button" onclick="toggleSidebar()" data-tooltip="Toggle Sidebar"
+      <button aria-label="Buka atau tutup navigasi" id="sidebarToggleBtn" type="button" onclick="toggleSidebar()" data-tooltip="Toggle Sidebar"
         class="w-8 h-8 rounded-lg flex items-center justify-center text-white/90 hover:bg-white/15 active:scale-95 transition">
         <i data-lucide="menu" class="w-4 h-4"></i>
       </button>
@@ -81,7 +81,7 @@
     <div class="flex items-center gap-2 sm:gap-3">
       <!-- Schedule / Calendar Popover Button -->
       <div class="relative">
-        <button id="scheduleBtn" type="button" onclick="toggleDropdown('scheduleDropdown')" data-tooltip="Jadwal Armada"
+        <button aria-label="Jadwal armada" id="scheduleBtn" type="button" onclick="toggleDropdown('scheduleDropdown')" data-tooltip="Jadwal Armada"
           class="w-8 h-8 rounded-lg bg-white/12 hover:bg-white/22 flex items-center justify-center text-white transition active:scale-95">
           <i data-lucide="calendar-days" class="w-4 h-4"></i>
         </button>
@@ -99,7 +99,7 @@
 
       <!-- Notification Bell with Active Badge -->
       <div class="relative">
-        <button id="notifBtn" type="button" onclick="toggleDropdown('notifDropdown')" data-tooltip="Notifikasi"
+        <button aria-label="Notifikasi" id="notifBtn" type="button" onclick="toggleDropdown('notifDropdown')" data-tooltip="Notifikasi"
           class="relative w-8 h-8 rounded-lg bg-white/12 hover:bg-white/22 flex items-center justify-center text-white transition active:scale-95">
           <i data-lucide="bell" class="w-4 h-4"></i>
           <span id="notifBadgeDot" class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-rose-500 text-[10px] font-bold text-white flex items-center justify-center ring-2 ring-brand-700">3</span>
@@ -373,7 +373,7 @@
           </div>
 
           <!-- Fullscreen Toggle Button -->
-          <button type="button" onclick="toggleFullscreen()" data-tooltip="Layar Penuh"
+          <button aria-label="Aktifkan atau nonaktifkan layar penuh" type="button" onclick="toggleFullscreen()" data-tooltip="Layar Penuh"
             class="w-8 h-8 rounded-md bg-slate-100 hover:bg-slate-200/80 text-slate-600 flex items-center justify-center transition">
             <i data-lucide="maximize-2" class="w-3.5 h-3.5"></i>
           </button>
@@ -406,7 +406,7 @@
           <h3 id="crudModalTitle" class="font-display font-bold text-base text-slate-900">Tambah Data</h3>
           <p id="crudModalSubtitle" class="text-xs text-slate-500 mt-0.5">Lengkapi formulir di bawah ini dengan valid.</p>
         </div>
-        <button type="button" onclick="closeCrudModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 flex items-center justify-center transition">
+        <button aria-label="Tutup formulir" type="button" onclick="closeCrudModal()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/60 flex items-center justify-center transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -431,7 +431,7 @@
           <span id="drawerCategoryBadge" class="inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-100 text-brand-700 mb-1">Detail</span>
           <h3 id="drawerTitle" class="font-display font-bold text-base text-slate-900">Detail Item</h3>
         </div>
-        <button type="button" onclick="closeDetailDrawer()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center transition">
+        <button aria-label="Tutup panel detail" type="button" onclick="closeDetailDrawer()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-200/70 flex items-center justify-center transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
@@ -468,7 +468,7 @@
           <h3 class="font-display font-bold text-lg">Skalakan Armada Tanpa Batas</h3>
           <p class="text-xs text-indigo-100 mt-0.5">Telemetri GPS real-time, prediksi pemeliharaan AI, & laporan ESG otomatis.</p>
         </div>
-        <button type="button" onclick="closeUpgradeModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
+        <button aria-label="Tutup penawaran paket" type="button" onclick="closeUpgradeModal()" class="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 flex items-center justify-center text-white transition">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
