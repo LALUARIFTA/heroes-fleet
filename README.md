@@ -2,6 +2,8 @@
 
 # 🚛 Heroes Fleet
 
+Dibuat oleh [Lalu Arif Trasna Ashari](https://github.com/LALUARIFTA)
+
 **Enterprise Fleet Analytics & Management — Dashboard Template**
 
 An open-source, production-grade admin dashboard template for fleet-management SaaS:
